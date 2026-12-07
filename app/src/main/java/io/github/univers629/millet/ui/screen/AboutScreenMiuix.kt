@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -521,6 +522,10 @@ fun AboutScreenMiuix(
                     }
                 }
 
+                item(key = "contributors") {
+                    AboutContributors()
+                }
+
                 // 页脚版权
                 item {
                     Spacer(Modifier.height(16.dp))
@@ -536,6 +541,57 @@ fun AboutScreenMiuix(
                 }
             }
         }
+    }
+}
+
+private data class AboutContributor(
+    val login: String,
+    val contribution: String,
+    val avatarResId: Int,
+)
+
+private val ABOUT_CONTRIBUTORS = listOf(
+    AboutContributor("univers629", "项目创建与维护", R.drawable.contributor_univers629),
+    AboutContributor("Zxlanjian", "界面与性能优化", R.drawable.contributor_zxlanjian),
+    AboutContributor("Prslc", "搜索与顶栏布局修复", R.drawable.contributor_prslc),
+    AboutContributor("kino516", "HyperOS 4 与电量策略适配", R.drawable.contributor_kino516),
+    AboutContributor("zeroedx", "诊断报告修复", R.drawable.contributor_zeroedx),
+)
+
+@Composable
+private fun AboutContributors() {
+    val context = LocalContext.current
+    SmallTitle(text = "贡献者")
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp),
+    ) {
+        ABOUT_CONTRIBUTORS.forEach { contributor ->
+            ArrowPreference(
+                title = contributor.login,
+                summary = contributor.contribution,
+                startAction = {
+                    Image(
+                        painter = painterResource(contributor.avatarResId),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(36.dp)
+                            .clip(CircleShape),
+                    )
+                },
+                onClick = { openUrlInBrowser(context, "https://github.com/${contributor.login}") },
+            )
+        }
+        ArrowPreference(
+            title = "在 GitHub 查看贡献者",
+            onClick = {
+                openUrlInBrowser(context, "https://github.com/univers629/XMillet/graphs/contributors")
+            },
+        )
     }
 }
 
